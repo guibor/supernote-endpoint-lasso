@@ -5,6 +5,11 @@ import {
   PluginFileAPI,
 } from 'sn-plugin-lib';
 import {ENDPOINT_CONFIG, isNotePath} from '../config';
+import {
+  ensurePermissions,
+  FILE_READ_PERMISSION,
+  INTERNET_PERMISSION,
+} from '../../permissions';
 
 const DEFAULT_TIMEOUT_MS = 20000;
 const MAX_CONTOURS = 50;
@@ -22,13 +27,7 @@ export async function sendCurrentLassoSelection(logger = console) {
 }
 
 export async function sendCurrentDocSelection(logger = console) {
-  const selectionPromise = readLastSelectedText().catch(error => ({
-    success: false,
-    error: {
-      message: error instanceof Error ? error.message : String(error),
-    },
-  }));
-  return sendCurrentSelection('doc_selection', logger, {selectionPromise});
+  return sendCurrentSelection('doc_selection', logger);
 }
 
 async function sendCurrentSelection(mode, logger = console, options = {}) {
@@ -44,6 +43,7 @@ async function sendCurrentSelection(mode, logger = console, options = {}) {
 
   isRunning = true;
   try {
+    await ensurePermissions([FILE_READ_PERMISSION, INTERNET_PERMISSION]);
     const payload =
       mode === 'doc_selection'
         ? await buildDocSelectionPayload(options.selectionPromise)
@@ -191,27 +191,31 @@ async function buildLassoPayload() {
 }
 
 async function serializeLassoElement(element) {
-  const textBox = element.textBox;
-  const text =
-    textBox?.textContentFull ??
-    element.title?.titleContent ??
-    element.link?.linkContent ??
-    null;
+  try {
+    const textBox = element.textBox;
+    const text =
+      textBox?.textContentFull ??
+      element.title?.titleContent ??
+      element.link?.linkContent ??
+      null;
 
-  const contours = element.contoursSrc
-    ? await readContours(element.contoursSrc)
-    : null;
+    const contours = element.contoursSrc
+      ? await readContours(element.contoursSrc)
+      : null;
 
-  return {
-    type: element.type,
-    uuid: element.uuid ?? null,
-    page_num: element.pageNum ?? null,
-    layer_num: element.layerNum ?? null,
-    recognize_result: element.recognizeResult ?? null,
-    text,
-    text_rect: textBox?.textRect ?? null,
-    contours,
-  };
+    return {
+      type: element.type,
+      uuid: element.uuid ?? null,
+      page_num: element.pageNum ?? null,
+      layer_num: element.layerNum ?? null,
+      recognize_result: element.recognizeResult ?? null,
+      text,
+      text_rect: textBox?.textRect ?? null,
+      contours,
+    };
+  } finally {
+    await element.recycle?.();
+  }
 }
 
 async function getSelectedTextWithRetry(selectionPromise) {
@@ -266,12 +270,7 @@ async function getSelectedTextWithRetry(selectionPromise) {
 }
 
 async function readLastSelectedText() {
-  const read = PluginDocAPI.getLastSelectedText ?? PluginDocAPI.getSelectedText;
-  if (typeof read !== 'function') {
-    throw new Error('PluginDocAPI selected-text API is unavailable.');
-  }
-
-  return read.call(PluginDocAPI);
+  return PluginDocAPI.getLastSelectedText();
 }
 
 function extractSelectedText(result) {

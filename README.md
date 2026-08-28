@@ -69,7 +69,7 @@ For lasso selections, Endpoint Lasso builds a payload shaped like this:
 {
   "framework": {
     "name": "Endpoint Lasso",
-    "version": "0.1.3"
+    "version": "0.2.0"
   },
   "generated_at": "2026-04-14T00:00:00.000Z",
   "source": {
@@ -110,7 +110,7 @@ object and a convenience top-level `selected_text` field:
 {
   "framework": {
     "name": "Endpoint Lasso",
-    "version": "0.1.3"
+    "version": "0.2.0"
   },
   "generated_at": "2026-04-22T00:00:00.000Z",
   "source": {
@@ -138,7 +138,7 @@ object and a convenience top-level `selected_text` field:
 
 - `NOTE` and `DOC` lasso metadata are both supported.
 - DOC highlighted text is read with `PluginDocAPI.getLastSelectedText`, falling
-  back to `getSelectedText` on older SDKs.
+  through the current `getLastSelectedText` SDK method.
 - Full-page PNG export is only attempted for `NOTE` files.
 - The toolbar action is headless (`showType=0`) and uses native dialogs for success/failure feedback.
 - `.env` and generated runtime config are intentionally ignored by git.

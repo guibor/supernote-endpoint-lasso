@@ -151,7 +151,7 @@ function buildConfig(env) {
       'SN_SUCCESS_DIALOG_TITLE',
       'Endpoint response',
     ),
-    pluginVersion: '0.1.3',
+    pluginVersion: '0.2.0',
     headers: readHeaders(env),
   };
 }

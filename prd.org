@@ -1,0 +1,18 @@
+#+TITLE: Endpoint Lasso Requirements
+
+* Requirements
+- Send NOTE lasso content and DOC highlighted text to a configurable endpoint.
+- Preserve stable plugin identity while using =sn-plugin-lib= 0.1.65.
+- Declare and request file-read and internet permissions before protected work.
+- Bound contour payloads, recycle native elements, enforce request timeouts, and surface failures on-device.
+- Produce a versioned, installable =.snplg= without embedding configuration secrets in source control.
+
+* Requirements Changed
+** 2026-08-28
+The API-compatibility requirement expanded to a maximum-quality pass covering
+permissions, resource lifetime, release metadata, documentation, and InkHub readiness.
+
+* Next Steps
+- [X] Build and validate version 0.2.0 against SDK 0.1.65.
+- [ ] Exercise NOTE, DOC, JSON, multipart, timeout, and denied-permission paths on current firmware.
+- [ ] Add an on-device endpoint/settings editor before public InkHub submission.
